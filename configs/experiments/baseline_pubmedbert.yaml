@@ -1,0 +1,26 @@
+experiment_name: "baseline_pubmedbert"
+objective: "Establish a strong biomedical baseline before publication-oriented experimentation."
+
+encoder:
+  family: "microsoft/BiomedNLP-PubMedBERT-base-uncased-abstract-fulltext"
+  continued_pretraining: false
+
+training:
+  batch_size: 8
+  learning_rate: 2.0e-5
+  max_epochs: 10
+  early_stopping_patience: 3
+  seed: 42
+
+tasks:
+  - disease
+  - revised_population
+  - revised_outcome
+  - revised_topic
+  - revised_study_type
+  - revised_review_type
+
+evaluation:
+  report_per_task: true
+  report_macro_micro_f1: true
+  save_confusion_matrix_for_single_label: true

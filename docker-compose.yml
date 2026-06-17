@@ -1,0 +1,29 @@
+# SenseAnnotation — Docker Compose
+# Copy docker.env.example to docker.env and fill in the paths, then:
+#   docker compose --env-file docker.env up -d
+
+services:
+  annotation:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: sense-annotation:latest
+    container_name: sense_annotation
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-8001}:8001"
+    volumes:
+      # PubMedBERT model checkpoint (required for /predict — leave unset until training finishes)
+      - "${PUBMEDBERT_MODEL_DIR:-/tmp/sense-no-model}:/models/pubmedbert:ro"
+      # HuggingFace backbone cache — avoids re-downloading Clinical-Longformer etc. on each start
+      - "${HF_CACHE_DIR:-/Users/awotoroebenezer/.cache/huggingface}:/root/.cache/huggingface"
+    environment:
+      ANNOTATION_MODEL_DIR: /models/pubmedbert
+      SERVICE_PORT: "8001"
+      ABSTAIN_BELOW: "0.45"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s

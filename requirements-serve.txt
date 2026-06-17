@@ -1,0 +1,12 @@
+# Inference-only requirements for the Docker image.
+# Excludes all training packages (datasets, evaluate, accelerate,
+# iterative-stratification, scikit-learn, pandas) — not needed at serve time.
+#
+# torch 2.3.1 is the last release with CPU-only aarch64 wheels on PyPI.
+# Later releases bundle NVIDIA CUDA libs (~3 GB extra) even without a GPU.
+torch==2.3.1
+transformers>=4.44,<5.0
+sentencepiece>=0.2
+peft>=0.12
+gdown>=5.0
+scikit-learn>=1.4

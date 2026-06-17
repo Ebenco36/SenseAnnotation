@@ -1,0 +1,107 @@
+dataset:
+  name: "evidence_annotation_multitask"
+  annotation_source: "../../MyAnnotation.csv"
+  primary_join_key: "doi"
+  text_fields:
+    - title
+    - abstract
+  metadata_fields:
+    - journal
+    - year
+    - source
+
+conventions:
+  separator: ","
+  trim_whitespace: true
+  lowercase_labels: false
+  missing_tokens:
+    - ""
+    - "NA"
+    - "N/A"
+    - "null"
+    - "None"
+
+tasks:
+  disease:
+    type: "single_label_normalization"
+    notes:
+      - "Primary disease ontology still requires cleanup before training."
+    observed_labels:
+      - "covid_19"
+      - "influenza"
+      - "vaccine_preventable_diseases"
+      - "human_papillomavirus"
+      - "human_papillomavirus_hpv"
+      - "measles"
+      - "dengue"
+      - "hepatitis_B"
+      - "melanoma"
+      - "multiple_sclerosis"
+      - "tetanus"
+
+  revised_population:
+    type: "multi_label_normalization"
+    atomic_labels:
+      - "adults"
+      - "adolescents"
+      - "all_age_groups"
+      - "caregivers"
+      - "children"
+      - "healthcare_workers"
+      - "immunocompromised"
+      - "newborn"
+      - "parents_caregivers"
+      - "pregnant_women"
+
+  revised_outcome:
+    type: "multi_label_normalization"
+    atomic_labels:
+      - "death"
+      - "hospitalization"
+      - "icu"
+      - "infection"
+      - "other"
+
+  revised_topic:
+    type: "multi_label_normalization"
+    atomic_labels:
+      - "acceptance"
+      - "administration"
+      - "coverage"
+      - "economic_aspects"
+      - "efficacy_effectiveness"
+      - "ethical_issues"
+      - "immunogenicity"
+      - "modelling"
+      - "risk_factor"
+      - "safety"
+      - "vaccination"
+
+  revised_study_type:
+    type: "multi_label_normalization"
+    atomic_labels:
+      - "RCT"
+      - "case_control"
+      - "case_series"
+      - "cohort"
+      - "cross_sectional"
+      - "mixed_method"
+      - "qualitative"
+
+  revised_review_type:
+    type: "multi_label_normalization"
+    atomic_labels:
+      - "meta_analysis"
+      - "systematic_review"
+
+  num_studies:
+    type: "structured_extraction"
+
+  num_participants:
+    type: "structured_extraction"
+
+  date_of_last_lit:
+    type: "structured_extraction"
+
+  other_diseases:
+    type: "multi_label_auxiliary"

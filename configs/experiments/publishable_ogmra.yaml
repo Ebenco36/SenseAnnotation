@@ -1,0 +1,43 @@
+experiment_name: "publishable_ogmra"
+objective: "Publication-oriented hybrid method with continued pretraining, ontology grounding, and abstention."
+
+encoder:
+  family: "microsoft/BiomedNLP-PubMedBERT-base-uncased-abstract-fulltext"
+  continued_pretraining: true
+  continued_pretraining_corpus: "../../corpus_txt"
+
+model:
+  architecture: "shared_encoder_multi_task_heads"
+  ontology_grounding: true
+  confidence_calibration: true
+  abstention_thresholding: true
+
+training:
+  batch_size: 8
+  learning_rate: 1.0e-5
+  max_epochs: 12
+  early_stopping_patience: 4
+  seed: 42
+
+tasks:
+  - disease
+  - revised_population
+  - revised_outcome
+  - revised_topic
+  - revised_study_type
+  - revised_review_type
+
+hybrid_rules:
+  enabled_for:
+    - num_studies
+    - num_participants
+    - date_of_last_lit
+
+evaluation:
+  compare_against:
+    - rules_only
+    - baseline_pubmedbert
+    - single_task_models
+  run_error_analysis: true
+  run_ablation_studies: true
+  report_abstention_coverage: true

@@ -1,0 +1,47 @@
+# Virtual environment — deps are installed fresh inside the image
+.venv/
+
+# Trained model artifacts — mounted as volumes at runtime, not baked into the image
+outputs/
+
+# Local data and configs — not needed at inference time
+data/
+configs/
+
+# Python bytecode
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Local environment files (contain local paths / secrets)
+.env
+.env.*
+docker.env
+
+# Test suite — not needed in production image
+tests/
+
+# Scripts (training / pipeline — not needed in inference service)
+scripts/
+run_*.sh
+run_*.py
+
+# Logs and temp files
+*.log
+nohup.out
+*.tmp
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Editor
+.vscode/
+.idea/
+*.swp
