@@ -164,13 +164,19 @@ Interactive API docs: `http://localhost:8001/docs`
 
 ## 7. Docker — build & run
 
-Build the image (torch layer cached after first build, ~8s rebuilds):
+**Production (build + run in one command):**
+
+```bash
+cd /Users/awotoroebenezer/Desktop/SenseAnnotation && docker compose --env-file docker.env.example up --build -d
+```
+
+Build only:
 
 ```bash
 docker build -t sense-annotation:latest .
 ```
 
-Run with Docker Compose (VaxScope downloads from HuggingFace on first request):
+Run without rebuilding (image already exists):
 
 ```bash
 docker compose --env-file docker.env.example up -d
@@ -319,8 +325,9 @@ api.upload_file(
 | Train | `bash scripts/launch_pubmedbert_training.sh` |
 | Evaluate | `python scripts/evaluate_on_gold.py` |
 | Run locally | `bash run_service.sh` |
-| Build Docker | `docker build -t sense-annotation:latest .` |
-| Start Docker | `docker compose --env-file docker.env.example up -d` |
+| Build + run (production) | `docker compose --env-file docker.env.example up --build -d` |
+| Build only | `docker build -t sense-annotation:latest .` |
+| Run (no rebuild) | `docker compose --env-file docker.env.example up -d` |
 | Health check | `curl http://localhost:8001/health` |
 | List models | `curl http://localhost:8001/models` |
 | Annotate | `curl -X POST http://localhost:8001/annotate` |
