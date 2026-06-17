@@ -164,19 +164,13 @@ Interactive API docs: `http://localhost:8001/docs`
 
 ## 7. Docker — build & run
 
-**Production (build + run in one command):**
+Build and start:
 
 ```bash
-cd /Users/awotoroebenezer/Desktop/SenseAnnotation && docker compose --env-file docker.env.example up --build -d
+docker compose --env-file docker.env.example up --build -d
 ```
 
-Build only:
-
-```bash
-docker build -t sense-annotation:latest .
-```
-
-Run without rebuilding (image already exists):
+Start without rebuilding:
 
 ```bash
 docker compose --env-file docker.env.example up -d
@@ -325,9 +319,8 @@ api.upload_file(
 | Train | `bash scripts/launch_pubmedbert_training.sh` |
 | Evaluate | `python scripts/evaluate_on_gold.py` |
 | Run locally | `bash run_service.sh` |
-| Build + run (production) | `docker compose --env-file docker.env.example up --build -d` |
-| Build only | `docker build -t sense-annotation:latest .` |
-| Run (no rebuild) | `docker compose --env-file docker.env.example up -d` |
+| Build + start | `docker compose --env-file docker.env.example up --build -d` |
+| Start (no rebuild) | `docker compose --env-file docker.env.example up -d` |
 | Health check | `curl http://localhost:8001/health` |
 | List models | `curl http://localhost:8001/models` |
 | Annotate | `curl -X POST http://localhost:8001/annotate` |
