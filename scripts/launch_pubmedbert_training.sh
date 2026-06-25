@@ -40,8 +40,8 @@ SCRIPT="${APP_ROOT}/scripts/train_heterogeneous_finetuned_annotator.py"
 # ── Backbone ──────────────────────────────────────────────────────────────────
 BACKBONE="microsoft/BiomedNLP-PubMedBERT-base-uncased-abstract-fulltext"
 MAX_LENGTH=512          # BERT limit; captures title + full abstract for 94% of papers
-BATCH_SIZE=16           # MPS GPU can handle large batches; effective batch = 32
-GRAD_ACCUM=2            # effective batch = 32
+BATCH_SIZE=8            # reduced from 16 — MPS memory pressure causes crashes above 8
+GRAD_ACCUM=4            # effective batch = 32 preserved
 
 # Data lives in SenseBackend — override via env var if needed
 SENSE_DATA_DIR="${SENSE_DATA_DIR:-/Users/awotoroebenezer/Desktop/SenseBackend/outputs/annotation_runs}"
@@ -97,6 +97,9 @@ echo "Combined training rows: ${COMBINED_COUNT}"
 echo ""
 
 mkdir -p "${MODEL_DIR}"
+
+# MPS fallback: routes ops unsupported by MPS to CPU instead of crashing
+export PYTORCH_ENABLE_MPS_FALLBACK=1
 
 PYTHONPATH="${APP_ROOT}/src" "${VENV}" "${SCRIPT}" \
   --gold-dataset               "${COMBINED_TRAINING}" \

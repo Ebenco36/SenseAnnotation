@@ -37,6 +37,8 @@ class VaxScopeModel:
             num_participants=ann.num_participants,
             date_of_last_lit=ann.date_of_last_lit,
             extraction_methods=ann.extraction_methods,
+            extraction_confidence=ann.extraction_confidence,
+            extraction_evidence=ann.extraction_evidence,
         )
 
     def is_available(self) -> bool:
@@ -48,12 +50,13 @@ class VaxScopeModel:
 
     def info(self) -> dict[str, Any]:
         return {
-            "name":        self.name,
-            "description": self.description,
-            "available":   self.is_available(),
-            "backbone":    "yikuan8/Clinical-Longformer",
-            "max_tokens":  2048,
-            "checkpoint":  str(_DEFAULT_CHECKPOINT),
+            "name":                  self.name,
+            "description":           self.description,
+            "available":             self.is_available(),
+            "backbone":              "yikuan8/Clinical-Longformer",
+            "max_tokens":            2048,
+            "checkpoint":            str(_DEFAULT_CHECKPOINT),
+            "recommended_batch_size": 8,
         }
 
 

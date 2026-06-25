@@ -30,6 +30,15 @@ class AnnotateRequest(BaseModel):
     pdf_url:  Optional[str]  = Field(None, description="Direct PDF link. Downloaded and parsed for full-text extraction.")
     title:    Optional[str]  = Field(None, description="Paper title (used when PDF is unavailable).")
     abstract: Optional[str]  = Field(None, description="Paper abstract (used when PDF is unavailable).")
+    full_text_override: Optional[str] = Field(
+        None,
+        description=(
+            "Pre-extracted, section-sliced text (e.g. methods+results, references "
+            "already discarded) to use directly instead of downloading pdf_url. "
+            "Takes priority over pdf_url when both are present — avoids re-downloading "
+            "and re-extracting a PDF the caller has already processed."
+        ),
+    )
 
 
 class AnnotateResponse(BaseModel):
@@ -47,6 +56,8 @@ class AnnotateResponse(BaseModel):
     num_participants:  Optional[str]    = None
     date_of_last_lit:  Optional[str]    = None
     extraction_methods: dict[str, str]  = {}
+    extraction_confidence: dict[str, float] = {}
+    extraction_evidence: dict[str, str] = {}
     confidence:        float            = 1.0
     source:            str              = "metadata_only"
 
@@ -63,8 +74,12 @@ def list_models() -> list[dict[str, Any]]:
 def annotate(request: AnnotateRequest) -> AnnotateResponse:
     """Annotate a paper using the specified model.
 
-    - Provide ``pdf_url`` for full-text extraction (downloaded server-side).
-    - Falls back gracefully to ``title`` + ``abstract`` if PDF fetch fails.
+    - Provide ``full_text_override`` when you've already downloaded and
+      section-sliced the PDF (e.g. SenseBackend's PdfFullTextService) — skips
+      this service re-downloading/re-extracting the same PDF on every call.
+    - Otherwise provide ``pdf_url`` for full-text extraction (downloaded server-side).
+    - Falls back gracefully to ``title`` + ``abstract`` if neither is available
+      or PDF fetch fails.
     - Use ``GET /models`` to see which models are currently available.
     """
     # Resolve model
@@ -87,13 +102,17 @@ def annotate(request: AnnotateRequest) -> AnnotateResponse:
             ),
         )
 
-    # Gather text — fetch PDF if url provided
+    # Gather text — prefer a pre-extracted override, else fetch PDF if url provided
     title     = (request.title    or "").strip()
     abstract  = (request.abstract or "").strip()
     full_text: str | None = None
     source    = "metadata_only"
 
-    if request.pdf_url:
+    if request.full_text_override:
+        full_text = request.full_text_override.strip()
+        source    = "full_text_override"
+        logger.info("Using full_text_override for %s — %d chars", request.doi, len(full_text))
+    elif request.pdf_url:
         try:
             content   = fetch_and_extract(request.pdf_url)
             full_text = content.full_text
@@ -135,6 +154,8 @@ def annotate(request: AnnotateRequest) -> AnnotateResponse:
         num_participants=result.num_participants,
         date_of_last_lit=result.date_of_last_lit,
         extraction_methods=result.extraction_methods,
+        extraction_confidence=result.extraction_confidence,
+        extraction_evidence=result.extraction_evidence,
         confidence=result.confidence,
         source=source,
     )

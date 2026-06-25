@@ -21,9 +21,15 @@ services:
       ANNOTATION_MODEL_DIR: /models/pubmedbert
       SERVICE_PORT: "8001"
       ABSTAIN_BELOW: "0.45"
+    networks:
+      - default
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://localhost:8001/health"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 120s
+
+networks:
+  default:
+    name: senseannotation_default

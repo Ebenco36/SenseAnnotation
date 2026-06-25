@@ -50,6 +50,8 @@ class IngestResponse(BaseModel):
     num_participants: Optional[str]
     date_of_last_lit: Optional[str]
     extraction_methods: dict[str, str]
+    extraction_confidence: dict[str, float] = {}
+    extraction_evidence: dict[str, str] = {}
     source: str = Field(description="'pdf' | 'metadata_only' | 'metadata_only_pdf_failed'")
 
 
@@ -118,5 +120,7 @@ def annotate_from_pdf(request: IngestRequest) -> IngestResponse:
         num_participants=annotation.num_participants,
         date_of_last_lit=annotation.date_of_last_lit,
         extraction_methods=annotation.extraction_methods,
+        extraction_confidence=annotation.extraction_confidence,
+        extraction_evidence=annotation.extraction_evidence,
         source=source,
     )

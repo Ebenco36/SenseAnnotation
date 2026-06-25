@@ -17,6 +17,12 @@ Numeric/date extraction (num_studies, num_participants, date_of_last_lit)
 is handled by our own hybrid_extractor, which gives higher accuracy than
 VaxScope's built-in QA (calibrated arbitration, context windowing, ≥0.20 threshold).
 
+When full_text is supplied (the section-sliced, reference-free methods+results
+excerpt — see SenseBackend's full_text_override), classification additively
+appends it to the title+abstract input rather than replacing it. The checkpoint
+was calibrated on title+abstract alone; this hasn't been validated as helpful
+yet — that's what the abstract-vs-full-text comparison framework is for.
+
 Device note:
   Clinical-Longformer's global attention causes a multi-hour shader compilation
   hang on Apple Silicon MPS for both training and inference. VaxScope always runs
@@ -203,6 +209,8 @@ class VaxScopeAnnotation:
     num_participants: str | None
     date_of_last_lit: str | None
     extraction_methods: dict[str, str]
+    extraction_confidence: dict[str, float]
+    extraction_evidence: dict[str, str]
 
 
 def annotate(
@@ -220,19 +228,34 @@ def annotate(
     """
     state = _get_state()
 
+    # Additive, not replacing: title+abstract is always present (what the
+    # checkpoint was calibrated on). When full_text is supplied — the
+    # section-sliced, reference-free methods+results excerpt SenseBackend
+    # sends via full_text_override, already capped to a few thousand chars —
+    # it's appended as extra context rather than swapped in, so this never
+    # makes classification input shorter or less informative than the
+    # abstract-only baseline.
     classification_text = f"{title.strip()}\n{abstract.strip()}"
+    if full_text:
+        classification_text = f"{classification_text}\n{full_text.strip()}"
     labels = _predict_labels(state, classification_text)
     labels = _postprocess(labels)
     labels = _remap_fields(labels)
 
     extraction_text = (full_text or f"{title}\n{abstract}").strip()
-    extraction_results = hybrid_extract_all(extraction_text, use_qa=True)
+    # qa_mode="fallback": the QA model only runs for fields where regex came
+    # back empty or low-confidence, keeping the common case fast.
+    extraction_results = hybrid_extract_all(extraction_text, use_qa=True, qa_mode="fallback")
 
     methods: dict[str, str] = {}
+    confidences: dict[str, float] = {}
+    evidences: dict[str, str] = {}
     extracted: dict[str, str | None] = {}
     for field_name, result in extraction_results.items():
         extracted[field_name] = result.value
         methods[field_name] = result.method
+        confidences[field_name] = result.confidence
+        evidences[field_name] = result.evidence
 
     return VaxScopeAnnotation(
         disease=labels.get("disease", ""),
@@ -245,4 +268,6 @@ def annotate(
         num_participants=extracted.get("num_participants"),
         date_of_last_lit=extracted.get("date_of_last_lit"),
         extraction_methods=methods,
+        extraction_confidence=confidences,
+        extraction_evidence=evidences,
     )

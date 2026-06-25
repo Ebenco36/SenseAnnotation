@@ -70,16 +70,17 @@ class PubMedBERTModel:
     def info(self) -> dict[str, Any]:
         info = loader.info()
         return {
-            "name":        self.name,
-            "description": self.description,
-            "available":   self.is_available(),
-            "backbone":    info.get(
+            "name":                  self.name,
+            "description":           self.description,
+            "available":             self.is_available(),
+            "backbone":              info.get(
                 "backbone",
                 "microsoft/BiomedNLP-PubMedBERT-base-uncased-abstract-fulltext",
             ),
-            "max_tokens":  512,
-            "model_dir":   info.get("model_dir"),
-            "version":     info.get("version"),
+            "max_tokens":            512,
+            "model_dir":             info.get("model_dir"),
+            "version":               info.get("version"),
+            "recommended_batch_size": 24,
         }
 
 
