@@ -1,10 +1,13 @@
 import json
 
+import pytest
+
 from annotation_modeling.fine_tuned_semantic import predict_dataset, train_finetuned_semantic
 from annotation_modeling.io_utils import load_jsonl
 
 
 def test_train_and_predict_fine_tuned_semantic_smoke(tmp_path):
+    pytest.importorskip("accelerate", reason="Fine-tuning smoke test requires the optional training dependency set.")
     gold_path = tmp_path / "gold.jsonl"
     rows = [
         {"example_id": "1", "doi": "10.1/a", "input_text": "COVID-19 vaccine safety systematic review in adults.", "labels": {"disease": "covid_19"}},

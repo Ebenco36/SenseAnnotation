@@ -48,6 +48,11 @@ class AnnotationResult:
     extraction_methods: dict[str, str]   = field(default_factory=dict)
     extraction_confidence: dict[str, float] = field(default_factory=dict)
     extraction_evidence: dict[str, str]   = field(default_factory=dict)
+    # AMSTAR2 methodological-quality output. This is intentionally separate
+    # from classification labels so downstream systems do not treat AMSTAR2
+    # as an annotation task.
+    amstar2:            dict[str, Any] | None = None
+    amstar2_overall_rating: str | None   = None
     # Quality signals
     confidence:         float            = 1.0
     abstained:          bool             = False

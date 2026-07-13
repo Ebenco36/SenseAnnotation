@@ -403,7 +403,11 @@ def _date_candidates_from_segment(segment: str) -> list[CandidateAnswer]:
     guide = QUESTION_GUIDES["date_of_last_lit"]
     candidates = []
     base_anchor_score = _anchor_score(segment, guide)
-    if base_anchor_score <= 0:
+    review_range_signal = (
+        re.search(r"\b(?:systematic review|meta-analysis|meta analysis|review)\b", segment, flags=re.IGNORECASE)
+        and re.search(r"\b(?:through|until|up to|to)\s+" + RAW_DATE_PATTERN, segment, flags=re.IGNORECASE)
+    )
+    if base_anchor_score <= 0 and not review_range_signal:
         return candidates
 
     matches = list(re.finditer(RAW_DATE_PATTERN, segment, flags=re.IGNORECASE))
@@ -427,6 +431,8 @@ def _date_candidates_from_segment(segment: str) -> list[CandidateAnswer]:
             context_bonus += 1.0
         if re.search(r"(searched|search|literature|database|databases|medline|pubmed|embase)", context_window):
             context_bonus += 1.0
+        if review_range_signal and re.search(r"(through|until|up to|to)\s*$", context_window):
+            context_bonus += 1.75
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}", normalized):
             context_bonus += 0.5
         elif re.fullmatch(r"\d{4}-\d{2}", normalized):

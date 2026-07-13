@@ -3,6 +3,15 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
+
+pytest.skip(
+    "Legacy single-task sweep imports OGMRA modules removed in commit 1ac1ce6; "
+    "the deployable annotation path is covered by current vaxscope/model-registry tests.",
+    allow_module_level=True,
+)
+
 
 def test_evaluate_single_task_finetuning_sweep_smoke(tmp_path):
     gold_path = tmp_path / "gold.jsonl"

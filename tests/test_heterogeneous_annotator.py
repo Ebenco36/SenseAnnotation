@@ -1,3 +1,11 @@
+import pytest
+
+pytest.skip(
+    "Legacy heterogeneous_annotator module was intentionally removed in commit 1ac1ce6; "
+    "production now uses heterogeneous_finetuned_annotator/VaxScope service paths.",
+    allow_module_level=True,
+)
+
 import json
 
 from annotation_modeling.heterogeneous_annotator import predict_dataset, train_heterogeneous_annotator

@@ -1,3 +1,11 @@
+import pytest
+
+pytest.skip(
+    "Legacy ogmra_ws_model module was intentionally removed in commit 1ac1ce6; "
+    "production no longer ships this model path.",
+    allow_module_level=True,
+)
+
 import json
 
 from annotation_modeling.io_utils import load_jsonl

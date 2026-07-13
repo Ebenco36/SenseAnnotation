@@ -1,5 +1,13 @@
 from __future__ import annotations
 
+import pytest
+
+pytest.skip(
+    "Legacy selective_hybrid_semantic module was intentionally removed in commit 1ac1ce6; "
+    "production now uses the active VaxScope/heterogeneous_finetuned path.",
+    allow_module_level=True,
+)
+
 import json
 from pathlib import Path
 

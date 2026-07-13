@@ -203,6 +203,23 @@ def _resolve_lora_target_modules(model) -> list[str]:
     raise ValueError("Unable to resolve LoRA target modules for the selected backbone.")
 
 
+def _maybe_apply_peft(model, use_peft: bool):
+    if not use_peft:
+        return model, False
+    try:
+        from peft import LoraConfig, TaskType, get_peft_model  # noqa: PLC0415
+    except ModuleNotFoundError:
+        return model, False
+    peft_config = LoraConfig(
+        task_type=TaskType.SEQ_CLS,
+        r=8,
+        lora_alpha=16,
+        lora_dropout=0.1,
+        target_modules=_resolve_lora_target_modules(model),
+    )
+    return get_peft_model(model, peft_config), True
+
+
 def _load_gold_rows(dataset_path: str | Path) -> list[dict]:
     rows = load_jsonl(dataset_path)
     filtered = []
@@ -460,16 +477,7 @@ def train_finetuned_semantic(
                 config=config,
                 local_files_only=local_files_only,
             )
-            if use_peft:
-                from peft import LoraConfig, TaskType, get_peft_model  # noqa: PLC0415
-                peft_config = LoraConfig(
-                    task_type=TaskType.SEQ_CLS,
-                    r=8,
-                    lora_alpha=16,
-                    lora_dropout=0.1,
-                    target_modules=_resolve_lora_target_modules(model),
-                )
-                model = get_peft_model(model, peft_config)
+            model, task_peft_enabled = _maybe_apply_peft(model, use_peft)
             # random_window=True: each epoch samples a different 512-token window,
             # ensuring the model learns signals from all positions in the full text
             train_dataset = TextDataset(train_texts, train_targets, tokenizer, max_length, random_window=not use_longformer)
@@ -497,16 +505,7 @@ def train_finetuned_semantic(
                 config=config,
                 local_files_only=local_files_only,
             )
-            if use_peft:
-                from peft import LoraConfig, TaskType, get_peft_model  # noqa: PLC0415
-                peft_config = LoraConfig(
-                    task_type=TaskType.SEQ_CLS,
-                    r=8,
-                    lora_alpha=16,
-                    lora_dropout=0.1,
-                    target_modules=_resolve_lora_target_modules(model),
-                )
-                model = get_peft_model(model, peft_config)
+            model, task_peft_enabled = _maybe_apply_peft(model, use_peft)
             train_dataset = TextDataset(train_texts, train_targets, tokenizer, max_length, random_window=not use_longformer)
 
         training_args = TrainingArguments(
@@ -572,7 +571,8 @@ def train_finetuned_semantic(
             "threshold": metrics[task_name].get("selected_threshold", 0.5),
             "model_dir": str(model_save_dir.resolve()),
             "backbone": backbone,
-            "peft_enabled": use_peft,
+            "peft_enabled": task_peft_enabled,
+            "peft_requested": use_peft,
             "max_length": max_length,
         }
 

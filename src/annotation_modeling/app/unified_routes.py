@@ -58,6 +58,8 @@ class AnnotateResponse(BaseModel):
     extraction_methods: dict[str, str]  = {}
     extraction_confidence: dict[str, float] = {}
     extraction_evidence: dict[str, str] = {}
+    amstar2:           Optional[dict[str, Any]] = None
+    amstar2_overall_rating: Optional[str] = None
     confidence:        float            = 1.0
     source:            str              = "metadata_only"
 
@@ -156,6 +158,8 @@ def annotate(request: AnnotateRequest) -> AnnotateResponse:
         extraction_methods=result.extraction_methods,
         extraction_confidence=result.extraction_confidence,
         extraction_evidence=result.extraction_evidence,
+        amstar2=result.amstar2,
+        amstar2_overall_rating=result.amstar2_overall_rating,
         confidence=result.confidence,
         source=source,
     )

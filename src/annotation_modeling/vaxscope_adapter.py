@@ -40,6 +40,7 @@ import torch
 import torch.nn as nn
 from transformers import AutoModel, AutoTokenizer
 
+from annotation_modeling.amstar2 import assess_amstar2
 from annotation_modeling.hybrid_extractor import hybrid_extract_all
 
 logger = logging.getLogger(__name__)
@@ -211,6 +212,8 @@ class VaxScopeAnnotation:
     extraction_methods: dict[str, str]
     extraction_confidence: dict[str, float]
     extraction_evidence: dict[str, str]
+    amstar2: dict[str, Any] | None
+    amstar2_overall_rating: str | None
 
 
 def annotate(
@@ -256,6 +259,8 @@ def annotate(
         methods[field_name] = result.method
         confidences[field_name] = result.confidence
         evidences[field_name] = result.evidence
+    amstar2_assessment = assess_amstar2(title=title, abstract=abstract, full_text=full_text)
+    amstar2_payload = amstar2_assessment.to_payload()
 
     return VaxScopeAnnotation(
         disease=labels.get("disease", ""),
@@ -270,4 +275,6 @@ def annotate(
         extraction_methods=methods,
         extraction_confidence=confidences,
         extraction_evidence=evidences,
+        amstar2=amstar2_payload,
+        amstar2_overall_rating=amstar2_payload["overall_rating"],
     )

@@ -29,7 +29,6 @@ RUN pip install --no-cache-dir -r requirements-app.txt
 # ── Layer 3: application source + package install
 COPY pyproject.toml ./pyproject.toml
 COPY src/ ./src/
-RUN pip install --no-cache-dir --no-deps .
 
 # ── Runtime environment
 ENV PYTHONPATH=/app/src

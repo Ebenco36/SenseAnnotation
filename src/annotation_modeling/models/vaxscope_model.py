@@ -39,6 +39,8 @@ class VaxScopeModel:
             extraction_methods=ann.extraction_methods,
             extraction_confidence=ann.extraction_confidence,
             extraction_evidence=ann.extraction_evidence,
+            amstar2=ann.amstar2,
+            amstar2_overall_rating=ann.amstar2_overall_rating,
         )
 
     def is_available(self) -> bool:
